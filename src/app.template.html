@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML Preview</title>
+<style>
+  :root {
+    --hp-bg: var(--color-background-primary, #ffffff);
+    --hp-bg-2: var(--color-background-secondary, #f6f8fa);
+    --hp-bg-3: var(--color-background-tertiary, #eaeef2);
+    --hp-text: var(--color-text-primary, #1f2328);
+    --hp-text-2: var(--color-text-secondary, #57606a);
+    --hp-border: var(--color-border-primary, #d0d7de);
+    --hp-ring: var(--color-ring-primary, #0969da);
+    --hp-info-bg: var(--color-background-info, #ddf4ff);
+    --hp-info-text: var(--color-text-info, #0969da);
+    --hp-success-bg: var(--color-background-success, #dafbe1);
+    --hp-success-text: var(--color-text-success, #1a7f37);
+    --hp-warn-bg: var(--color-background-warning, #fff8c5);
+    --hp-warn-text: var(--color-text-warning, #9a6700);
+    --hp-danger-bg: var(--color-background-danger, #ffebe9);
+    --hp-danger-text: var(--color-text-danger, #cf222e);
+    --hp-danger-border: var(--color-border-danger, #ff8182);
+    --hp-font: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif);
+    --hp-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="dark"] {
+    --hp-bg: var(--color-background-primary, #16181d);
+    --hp-bg-2: var(--color-background-secondary, #1e2128);
+    --hp-bg-3: var(--color-background-tertiary, #2a2f3a);
+    --hp-text: var(--color-text-primary, #e6edf3);
+    --hp-text-2: var(--color-text-secondary, #9198a1);
+    --hp-border: var(--color-border-primary, #30363d);
+    --hp-ring: var(--color-ring-primary, #58a6ff);
+    --hp-info-bg: var(--color-background-info, rgba(56, 139, 253, 0.16));
+    --hp-info-text: var(--color-text-info, #79c0ff);
+    --hp-success-bg: var(--color-background-success, rgba(46, 160, 67, 0.18));
+    --hp-success-text: var(--color-text-success, #56d364);
+    --hp-warn-bg: var(--color-background-warning, rgba(187, 128, 9, 0.2));
+    --hp-warn-text: var(--color-text-warning, #e3b341);
+    --hp-danger-bg: var(--color-background-danger, rgba(248, 81, 73, 0.16));
+    --hp-danger-text: var(--color-text-danger, #ff7b72);
+    --hp-danger-border: var(--color-border-danger, rgba(248, 81, 73, 0.5));
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--hp-bg);
+    color: var(--hp-text);
+    font-family: var(--hp-font);
+    font-size: 13px;
+  }
+  .shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--hp-border);
+    background: var(--hp-bg-2);
+    flex-shrink: 0;
+  }
+  .path-bar {
+    display: flex;
+    flex: 1 1 180px;
+    min-width: 140px;
+    gap: 4px;
+  }
+  .text-input {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--hp-border);
+    border-radius: 6px;
+    background: var(--hp-bg);
+    color: var(--hp-text);
+    font: 12px/1 var(--hp-mono);
+    outline: none;
+  }
+  .text-input:focus {
+    border-color: var(--hp-ring);
+  }
+  .text-input.sans {
+    font-family: var(--hp-font);
+  }
+
+  .btn, .icon-btn, .pill-btn, .chip, .seg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--hp-border);
+    border-radius: 6px;
+    background: var(--hp-bg);
+    color: var(--hp-text);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .btn:hover:not(:disabled),
+  .icon-btn:hover:not(:disabled),
+  .pill-btn:hover:not(:disabled),
+  .chip:hover:not(:disabled),
+  .seg-btn:hover:not(:disabled) {
+    background: var(--hp-bg-3);
+  }
+  .btn:disabled, .icon-btn:disabled, .pill-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+  .icon-btn {
+    padding: 0 7px;
+    min-width: 28px;
+  }
+  .icon-btn.subtle {
+    border-color: transparent;
+    background: transparent;
+    color: var(--hp-text-2);
+  }
+  .toolbar-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .seg-group {
+    display: inline-flex;
+    border: 1px solid var(--hp-border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--hp-bg);
+  }
+  .seg-btn {
+    height: 26px;
+    border: 0;
+    border-radius: 0;
+    padding: 0 7px;
+    font-size: 11.5px;
+    color: var(--hp-text-2);
+    background: transparent;
+  }
+  .seg-btn + .seg-btn {
+    border-left: 1px solid var(--hp-border);
+  }
+  .seg-btn.is-active {
+    background: var(--hp-info-bg);
+    color: var(--hp-info-text);
+    font-weight: 600;
+  }
+  .btn.is-on {
+    border-color: var(--hp-success-text);
+    background: var(--hp-success-bg);
+    color: var(--hp-success-text);
+    font-weight: 500;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.45;
+  }
+  .btn.is-on .dot {
+    opacity: 1;
+  }
+
+  /* Status bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 10px;
+    font-size: 11px;
+    color: var(--hp-text-2);
+    background: var(--hp-bg-2);
+    border-bottom: 1px solid var(--hp-border);
+    flex-shrink: 0;
+  }
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .status-root {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--hp-mono);
+  }
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-http {
+    background: var(--hp-success-bg);
+    color: var(--hp-success-text);
+  }
+  .badge-srcdoc {
+    background: var(--hp-warn-bg);
+    color: var(--hp-warn-text);
+  }
+  .badge-meta {
+    background: var(--hp-bg-3);
+    color: var(--hp-text-2);
+    font-weight: 500;
+  }
+
+  /* Banners */
+  .error-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    background: var(--hp-danger-bg);
+    color: var(--hp-danger-text);
+    border-bottom: 1px solid var(--hp-danger-border);
+    flex-shrink: 0;
+  }
+
+  /* Main stage */
+  .stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--hp-bg);
+    overflow: hidden;
+  }
+  .viewport-canvas {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    overflow: auto;
+    background: var(--hp-bg);
+  }
+  .viewport-canvas[data-vp="mobile"],
+  .viewport-canvas[data-vp="desktop"] {
+    padding: 14px;
+    background: var(--hp-bg-2);
+    align-items: flex-start;
+  }
+  .frame-wrap {
+    width: 100%;
+    height: 100%;
+    transform-origin: top center;
+    background: #ffffff;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .viewport-canvas[data-vp="mobile"] .frame-wrap,
+  .viewport-canvas[data-vp="desktop"] .frame-wrap {
+    border: 1px solid var(--hp-border);
+    border-radius: 10px;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.14);
+  }
+  #preview-frame {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #ffffff;
+    display: block;
+  }
+  .source-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--hp-bg);
+  }
+  .source-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--hp-border);
+    background: var(--hp-bg-2);
+    font-size: 11.5px;
+    color: var(--hp-text-2);
+  }
+  .source-textarea {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 12px;
+    border: 0;
+    resize: none;
+    outline: none;
+    background: var(--hp-bg);
+    color: var(--hp-text);
+    font: 12px/1.55 var(--hp-mono);
+    tab-size: 2;
+  }
+
+  /* Drawer */
+  .drawer {
+    position: absolute;
+    inset: 0 0 auto 0;
+    max-height: 82%;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    background: var(--hp-bg);
+    border-bottom: 1px solid var(--hp-border);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  }
+  .drawer-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    gap: 6px;
+    border-bottom: 1px solid var(--hp-border);
+    background: var(--hp-bg-2);
+  }
+  .tab-group {
+    display: flex;
+    gap: 4px;
+  }
+  .tab-btn {
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--hp-text-2);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .tab-btn.is-active {
+    background: var(--hp-bg);
+    border-color: var(--hp-border);
+    color: var(--hp-text);
+  }
+  .drawer-body {
+    overflow-y: auto;
+    padding: 8px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .controls-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .chip {
+    height: 24px;
+    font-size: 11.5px;
+    padding: 0 8px;
+  }
+  .chip.is-active {
+    border-color: var(--hp-ring);
+    background: var(--hp-info-bg);
+    color: var(--hp-info-text);
+    font-weight: 600;
+  }
+  .nav-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mono-path {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 11.5px/1.4 var(--hp-mono);
+    color: var(--hp-text-2);
+  }
+
+  /* Lists */
+  .list-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .list-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--hp-border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    background: var(--hp-bg);
+  }
+  .list-row:hover {
+    background: var(--hp-bg-2);
+  }
+  .list-row.is-active {
+    border-color: var(--hp-ring);
+    background: var(--hp-info-bg);
+  }
+  .list-main {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    padding: 1px 2px;
+    cursor: pointer;
+    font: inherit;
+  }
+  .browse-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .list-title {
+    font-weight: 600;
+    font-size: 12.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .list-sub {
+    font-size: 11px;
+    color: var(--hp-text-2);
+    font-family: var(--hp-mono);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+  .item-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .badge-html {
+    background: var(--hp-info-bg);
+    color: var(--hp-info-text);
+  }
+  .badge-dir {
+    background: var(--hp-bg-3);
+    color: var(--hp-text-2);
+  }
+  .pill-btn {
+    height: 24px;
+    font-size: 11px;
+    padding: 0 8px;
+  }
+
+  /* Empty / Welcome Home Screen */
+  .empty-state {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 18px 28px;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .empty-header h2 {
+    margin: 0 0 4px;
+    font-size: 16px;
+  }
+  .empty-header p {
+    margin: 0;
+    color: var(--hp-text-2);
+    line-height: 1.5;
+    font-size: 12.5px;
+  }
+  .home-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--hp-border);
+    border-radius: 8px;
+    background: var(--hp-bg-2);
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .section-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--hp-text);
+  }
+  .section-meta {
+    font-size: 11px;
+    color: var(--hp-text-2);
+  }
+  .muted-note {
+    font-size: 12px;
+    color: var(--hp-text-2);
+    padding: 6px 2px;
+  }
+
+  /* Loading & Toast */
+  .loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(127, 127, 127, 0.16);
+    backdrop-filter: blur(2px);
+  }
+  .loading-card {
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--hp-bg);
+    border: 1px solid var(--hp-border);
+    font-size: 12.5px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  }
+  .toast {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 30;
+    max-width: 380px;
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    background: var(--hp-bg);
+    color: var(--hp-text);
+    border: 1px solid var(--hp-border);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .toast.is-warn {
+    border-color: var(--hp-warn-text);
+    background: var(--hp-warn-bg);
+    color: var(--hp-warn-text);
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="toolbar">
+    <button id="btn-drawer" type="button" class="btn" aria-expanded="false" title="切换工作区 HTML 文件或最近记录">☰ 文件</button>
+
+    <div class="path-bar">
+      <input id="path-input" class="text-input" type="text" placeholder="输入或粘贴本地 .html 绝对路径 / ~/... / file://..." autocomplete="off" spellcheck="false" />
+      <button id="btn-open-path" type="button" class="btn" title="预览该 HTML 文件">打开</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="btn-reload" type="button" class="icon-btn" title="刷新当前预览">↻</button>
+      <button id="btn-auto-refresh" type="button" class="btn" title="监听文件变更并自动刷新">
+        <span class="dot"></span><span>自动刷新</span>
+      </button>
+    </div>
+
+    <div class="seg-group" role="group" aria-label="视口宽度">
+      <button type="button" class="seg-btn is-active" data-vp="auto" title="自适应宽度 (100%)">自适应</button>
+      <button type="button" class="seg-btn" data-vp="mobile" title="移动端视口 (390px 居中)">390px</button>
+      <button type="button" class="seg-btn" data-vp="desktop" title="桌面宽屏视口 (1280px)">1280px</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="btn-parent-root" type="button" class="icon-btn" title="放宽资源根目录至上级目录（支持 ../ 相对资源）">↑</button>
+      <button id="btn-toggle-code" type="button" class="btn" title="在预览画面与 HTML 源码之间一键切换">&lt;/&gt; 看源码</button>
+      <button id="btn-source" type="button" class="icon-btn" title="调用宿主在工作区侧栏标签打开文件">▤</button>
+      <button id="btn-external" type="button" class="btn" title="在外部默认浏览器中打开">↗ 浏览器</button>
+    </div>
+  </div>
+
+  <div class="status-bar" id="status-bar" hidden>
+    <div class="status-left">
+      <span id="status-root" class="status-root"></span>
+    </div>
+    <div class="status-right">
+      <span id="status-scale" class="badge badge-meta" hidden></span>
+      <span id="status-size" class="badge badge-meta" hidden></span>
+      <span id="status-mode" class="badge badge-http">Loopback HTTP</span>
+    </div>
+  </div>
+
+  <div id="error-banner" class="error-banner" hidden>
+    <span id="error-text"></span>
+    <button id="error-close" type="button" class="icon-btn subtle" title="关闭提示">×</button>
+  </div>
+
+  <div class="stage">
+    <div id="drawer" class="drawer" hidden>
+      <div class="drawer-tabs">
+        <div class="tab-group">
+          <button id="tab-workspace" type="button" class="tab-btn is-active">工作区 HTML</button>
+          <button id="tab-recent" type="button" class="tab-btn">最近预览</button>
+          <button id="tab-browse" type="button" class="tab-btn">目录浏览</button>
+        </div>
+        <div class="toolbar-group">
+          <button id="btn-clear-history" type="button" class="pill-btn" hidden>清空记录</button>
+          <button id="btn-close-drawer" type="button" class="icon-btn subtle" title="收起抽屉">×</button>
+        </div>
+      </div>
+
+      <div id="panel-workspace" class="drawer-body">
+        <div class="controls-col">
+          <div id="drawer-ws-chips" class="chip-row"></div>
+          <div class="nav-row">
+            <input id="drawer-ws-search" class="text-input sans" type="text" placeholder="快速搜索过滤 .html / .htm 文件名或相对路径…" autocomplete="off" spellcheck="false" />
+            <button id="btn-drawer-rescan" type="button" class="pill-btn" title="重新扫描工作区">重扫</button>
+          </div>
+          <div id="drawer-ws-meta" class="mono-path"></div>
+        </div>
+        <div id="drawer-ws-list" class="list-col"></div>
+      </div>
+
+      <div id="panel-recent" class="drawer-body" hidden>
+        <div id="recent-list" class="list-col"></div>
+      </div>
+
+      <div id="panel-browse" class="drawer-body" hidden>
+        <div class="controls-col">
+          <div id="browse-roots" class="chip-row"></div>
+          <div class="nav-row">
+            <button id="btn-browse-up" type="button" class="pill-btn">↑ 上级</button>
+            <div id="browse-path" class="mono-path"></div>
+          </div>
+          <input id="browse-filter" class="text-input sans" type="text" placeholder="过滤当前目录内容…" autocomplete="off" spellcheck="false" />
+        </div>
+        <div id="browse-list" class="list-col"></div>
+      </div>
+    </div>
+
+    <div id="loading-overlay" class="loading-overlay" hidden>
+      <div class="loading-card"><span id="loading-text">正在加载预览…</span></div>
+    </div>
+
+    <div id="empty-state" class="empty-state" hidden>
+      <div class="empty-header">
+        <h2>HTML Preview</h2>
+        <p>选择下方工作区 HTML 文件或最近预览记录，或在顶部输入框粘贴任意本地 <code>.html</code> / <code>.htm</code> 绝对路径。支持大型交互原型、同目录静态资源与相对 <code>fetch</code>。</p>
+      </div>
+
+      <div id="home-recent-section" class="home-section" hidden>
+        <div class="section-head">
+          <span class="section-title">最近预览</span>
+          <span id="home-recent-count" class="section-meta"></span>
+        </div>
+        <div id="empty-recent" class="list-col"></div>
+      </div>
+
+      <div class="home-section">
+        <div class="section-head">
+          <span class="section-title">工作区 HTML 文件选择器</span>
+          <span id="home-ws-meta" class="section-meta"></span>
+        </div>
+        <div id="home-ws-chips" class="chip-row"></div>
+        <div class="nav-row">
+          <input id="home-ws-search" class="text-input sans" type="text" placeholder="按文件名或路径快速搜索工作区 .html / .htm…" autocomplete="off" spellcheck="false" />
+          <button id="btn-home-rescan" type="button" class="pill-btn">刷新列表</button>
+          <button id="btn-home-browse" type="button" class="pill-btn">浏览目录</button>
+        </div>
+        <div id="home-ws-list" class="list-col"></div>
+      </div>
+    </div>
+
+    <div id="viewport-canvas" class="viewport-canvas" data-vp="auto" hidden>
+      <div id="frame-wrap" class="frame-wrap">
+        <iframe id="preview-frame" allow="autoplay; clipboard-read; clipboard-write; fullscreen"></iframe>
+      </div>
+    </div>
+
+    <div id="source-panel" class="source-panel" hidden>
+      <div class="source-bar">
+        <span id="source-meta" class="mono-path"></span>
+        <div class="toolbar-group">
+          <button id="btn-copy-source" type="button" class="pill-btn">复制源码</button>
+          <button id="btn-back-preview" type="button" class="pill-btn">返回预览</button>
+        </div>
+      </div>
+      <textarea id="source-textarea" class="source-textarea" readonly spellcheck="false"></textarea>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<script type="module">/*__APP_BUNDLE__*/</script>
+</body>
+</html>

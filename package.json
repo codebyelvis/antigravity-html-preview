@@ -1,0 +1,31 @@
+{
+  "name": "html-preview",
+  "version": "1.0.0",
+  "description": "Antigravity 2.0 MCP App plugin to preview local workspace HTML files and large interactive prototypes with relative assets, same-directory fetch, viewport presets, auto-refresh, and theme adaptation.",
+  "license": "MIT",
+  "author": "elvis",
+  "homepage": "https://github.com/codebyelvis/antigravity-html-preview#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/codebyelvis/antigravity-html-preview.git"
+  },
+  "bugs": {
+    "url": "https://github.com/codebyelvis/antigravity-html-preview/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node test/verify.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

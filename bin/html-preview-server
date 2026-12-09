@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PLUGIN_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
+is_usable_node() {
+  local bin="$1"
+  [[ -f "${bin}" && -x "${bin}" ]] || return 1
+  local ver
+  ver="$("${bin}" -v 2>/dev/null || true)"
+  [[ "${ver}" =~ ^v([0-9]+)\. ]] || return 1
+  (( BASH_REMATCH[1] >= 20 ))
+}
+
+find_node() {
+  local from_path
+  from_path="$(command -v node 2>/dev/null || true)"
+  if [[ -n "${from_path}" ]] && is_usable_node "${from_path}"; then
+    echo "${from_path}"
+    return 0
+  fi
+
+  local candidates=(
+    "/opt/homebrew/bin/node"
+    "/opt/homebrew/opt/node@22/bin/node"
+    "/opt/homebrew/opt/node@20/bin/node"
+    "/usr/local/bin/node"
+    "${HOME}/.volta/bin/node"
+    "${HOME}/.asdf/shims/node"
+    "${HOME}/.local/share/mise/shims/node"
+    "${HOME}/.fnm/current/bin/node"
+  )
+
+  for candidate in "${candidates[@]}"; do
+    if is_usable_node "${candidate}"; then
+      echo "${candidate}"
+      return 0
+    fi
+  done
+
+  if [[ -d "${HOME}/.nvm/versions/node" ]]; then
+    local nvm_node
+    while IFS= read -r nvm_node; do
+      if is_usable_node "${nvm_node}"; then
+        echo "${nvm_node}"
+        return 0
+      fi
+    done < <(find "${HOME}/.nvm/versions/node" -maxdepth 3 -path "*/bin/node" 2>/dev/null | sort -rV || true)
+  fi
+
+  for brew_node in /opt/homebrew/opt/node*/bin/node /usr/local/opt/node*/bin/node; do
+    if is_usable_node "${brew_node}"; then
+      echo "${brew_node}"
+      return 0
+    fi
+  done
+
+  return 1
+}
+
+NODE_BIN="$(find_node || true)"
+if [[ -z "${NODE_BIN}" ]]; then
+  echo "[html-preview] Error: Node.js (>=20) not found. Install Node.js or ensure 'node' is on PATH." >&2
+  exit 1
+fi
+
+exec "${NODE_BIN}" "${PLUGIN_ROOT}/dist/server.mjs" "$@"

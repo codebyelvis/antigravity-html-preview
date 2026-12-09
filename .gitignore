@@ -1,0 +1,6 @@
+node_modules/
+docs/req/
+.DS_Store
+*.log
+.env
+.env.*

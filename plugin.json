@@ -1,0 +1,15 @@
+{
+  "name": "html-preview",
+  "displayName": "HTML Preview",
+  "version": "1.0.0",
+  "description": "在 Antigravity 侧边栏与全局侧栏中直接预览本地工作区 HTML 文件与大型交互原型，支持相对静态资源、同目录 fetch、视口切换、文件变更自动刷新与明暗主题适配。",
+  "author": "elvis",
+  "homepage": "https://github.com/codebyelvis/antigravity-html-preview",
+  "repository": "https://github.com/codebyelvis/antigravity-html-preview",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "在侧边栏预览当前工作区里的 HTML 原型文件",
+    "打开 HTML Preview 面板浏览并筛选工作区 HTML 页面",
+    "用 HTML Preview 打开本地原型并检查同目录资源加载"
+  ]
+}

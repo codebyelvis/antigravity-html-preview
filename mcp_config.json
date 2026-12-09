@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "preview": {
+      "command": "bash",
+      "args": [
+        "${PLUGIN_ROOT}/bin/html-preview-server",
+        "--data-dir",
+        "${PLUGIN_DATA}"
+      ],
+      "tools": {
+        "preview_html": {
+          "eager": true
+        }
+      }
+    }
+  }
+}
